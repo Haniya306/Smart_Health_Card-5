@@ -7,6 +7,16 @@ import os
 app = Flask(__name__)
 app.secret_key = "healthcard_secret_key"
 
+
+from flask_mail import Mail, Message
+
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'haniya1324@gmail.com'
+app.config['MAIL_PASSWORD'] = 'ywsbjnaozesuezin'
+mail = Mail(app)
+
 # MySQL connection
 db = mysql.connector.connect(
     host="localhost",
@@ -37,6 +47,7 @@ def adminpatient():
         weight = request.form['weight']
         reason = request.form['reason']
         doctor = request.form['doctor']
+        email = request.form['email']
 
         # Generate Patient ID
         cursor.execute("SELECT COUNT(*) FROM patients")
@@ -45,9 +56,9 @@ def adminpatient():
 
         # Insert into DB
         sql = """INSERT INTO patients
-                 (patient_id, name, dob, mobile, height, weight, reason, doctor)
-                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s)"""
-        cursor.execute(sql, (patient_id, name, dob, mobile, height, weight, reason, doctor))
+                 (patient_id, name, dob, mobile, height, weight, reason, doctor,email)
+                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
+        cursor.execute(sql, (patient_id, name, dob, mobile, height, weight, reason, doctor, email))
         db.commit()
 
         # Generate QR
@@ -108,7 +119,7 @@ def delete_doctor(id):
     db.commit()
     return redirect('/admindoctor')
 
-#Doctor Login
+# Doctor Login
 @app.route('/doctorlogin', methods=['GET', 'POST'])
 def doctor_login():
     if request.method == 'POST':
@@ -124,7 +135,7 @@ def doctor_login():
 
     return render_template("doctor_login.html")
 
-    # Doctor Dashboard
+# Doctor Dashboard
 @app.route('/doctor/<doctor_id>', methods=['GET', 'POST'])
 def doctor_dashboard(doctor_id):
     patient = None
@@ -139,6 +150,7 @@ def doctor_dashboard(doctor_id):
                            patient=patient,
                            doctor_id=doctor_id,
                            success=success)
+
 # Prescription Adding
 from flask import jsonify
 
@@ -152,7 +164,7 @@ def add_prescription(doctor_id):
         INSERT INTO prescriptions (patient_id, doctor_id, diagnosis, prescription, date)
         VALUES (%s, %s, %s, %s, CURDATE())
     """, (patient_id, doctor_id, diagnosis, prescription))
-    
+
     db.commit()
 
     return jsonify({"message": "Prescription Added Successfully!"})
@@ -175,7 +187,15 @@ def patient_portal():
                 session['otp'] = str(otp)
                 session['patient_id'] = patient_id
 
-                print("Generated OTP:", otp)  # See OTP in terminal
+                patient_email = patient[9]  # email is the last column
+
+                msg = Message('Your Smart Health Card OTP',
+                               sender='haniya1324@gmail.com',
+                               recipients=[patient_email])
+                msg.body = f'Your OTP is {otp}'
+                mail.send(msg)
+
+                print("Generated OTP:", otp)  # keep for backup while testing
 
                 return render_template("verify_otp.html")
 
@@ -204,6 +224,7 @@ def patient_portal():
                 return "Invalid OTP"
 
     return render_template("patient_portal.html")
+
+
 if __name__ == '__main__':
-   
     app.run(debug=True)
