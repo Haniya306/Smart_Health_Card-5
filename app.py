@@ -13,17 +13,17 @@ from flask_mail import Mail, Message
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 587
 app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'haniya1324@gmail.com'
-app.config['MAIL_PASSWORD'] = 'ywsbjnaozesuezin'
+app.config['MAIL_USERNAME'] = os.environ.get('MAIL_USERNAME', 'haniya1324@gmail.com')
+app.config['MAIL_PASSWORD'] = os.environ.get('MAIL_PASSWORD', 'ywsbjnaozesuezin')
 mail = Mail(app)
 
 # MySQL connection (Railway cloud database)
 db = mysql.connector.connect(
-    host="altaria.proxy.rlwy.net",
-    port=53798,
-    user="root",
-    password="PGOsOwmpdYoQpQNGtCbkdBpJSKCQLYOh",
-    database="railway"
+    host=os.environ.get('DB_HOST', 'altaria.proxy.rlwy.net'),
+    port=int(os.environ.get('DB_PORT', 53798)),
+    user=os.environ.get('DB_USER', 'root'),
+    password=os.environ.get('DB_PASSWORD', 'PGOsOwmpdYoQpQNGtCbkdBpJSKCQLYOh'),
+    database=os.environ.get('DB_NAME', 'railway')
 )
 cursor = db.cursor()
 
