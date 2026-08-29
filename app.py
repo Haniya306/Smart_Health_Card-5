@@ -17,12 +17,13 @@ app.config['MAIL_USERNAME'] = 'haniya1324@gmail.com'
 app.config['MAIL_PASSWORD'] = 'ywsbjnaozesuezin'
 mail = Mail(app)
 
-# MySQL connection
+# MySQL connection (Railway cloud database)
 db = mysql.connector.connect(
-    host="localhost",
+    host="altaria.proxy.rlwy.net",
+    port=53798,
     user="root",
-    password="Hanii@31_4",
-    database="smart_health_card"
+    password="PGOsOwmpdYoQpQNGtCbkdBpJSKCQLYOh",
+    database="railway"
 )
 cursor = db.cursor()
 
